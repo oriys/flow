@@ -1,0 +1,72 @@
+{
+  "id": "5d8a11c1-e406-4a39-bf98-a540fbc64d84",
+  "workflow_id": "example-order-notification",
+  "workflow_name": "Order Notification Workflow",
+  "status": "completed",
+  "trigger_type": "webhook",
+  "input": {
+    "body": {
+      "order": {
+        "customer": {
+          "name": "Jane Doe"
+        },
+        "id": "ORD-002",
+        "items": [
+          {
+            "name": "Product B",
+            "price": 250
+          }
+        ],
+        "total": 250
+      }
+    },
+    "headers": {
+      "Accept": "*/*",
+      "Content-Length": "112",
+      "Content-Type": "application/json",
+      "User-Agent": "curl/8.7.1"
+    },
+    "method": "POST",
+    "path": "orders/new",
+    "query": {}
+  },
+  "output": {
+    "body": {
+      "order": {
+        "customer": {
+          "name": "Jane Doe"
+        },
+        "id": "ORD-002",
+        "items": [
+          {
+            "name": "Product B",
+            "price": 250
+          }
+        ],
+        "total": 250
+      }
+    },
+    "headers": {
+      "Accept": "*/*",
+      "Content-Length": "112",
+      "Content-Type": "application/json",
+      "User-Agent": "curl/8.7.1"
+    },
+    "method": "POST",
+    "path": "orders/new",
+    "query": {}
+  },
+  "steps": [
+    {
+      "step_id": "check-order-valid",
+      "step_name": "check-order-valid",
+      "type": "condition",
+      "status": "failed",
+      "error": "compile expression failed: unknown name order (1:1)\n | order.total \u003e 0\n | ^",
+      "started_at": "2026-01-14T03:53:05.406165+08:00",
+      "completed_at": "2026-01-14T03:53:05.406165+08:00"
+    }
+  ],
+  "started_at": "2026-01-14T03:53:05.405492+08:00",
+  "completed_at": "2026-01-14T03:53:05.406166+08:00"
+}

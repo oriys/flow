@@ -1,0 +1,61 @@
+id: "example-order-notification"
+name: "Order Notification Workflow"
+description: "When a new order is created, validate and send notifications"
+version: 1
+status: active
+
+trigger:
+  type: webhook
+  config:
+    path: "orders/new"
+    methods:
+      - POST
+
+conditions:
+  - id: "check-order-valid"
+    name: "Validate order amount"
+    expression: "order.total > 0"
+
+actions:
+  - id: "log-order"
+    name: "Log order received"
+    type: log
+    config:
+      level: info
+      message: "Order received: ${order.id} - Total: ${order.total}"
+
+  - id: "transform-data"
+    name: "Transform order data"
+    type: transform
+    config:
+      mappings:
+        order_id: "order.id"
+        customer_name: "order.customer.name"
+        total_formatted: "'$' + toString(order.total)"
+        items_count: "len(order.items)"
+    output_var: "transformed"
+
+  - id: "notify-webhook"
+    name: "Send notification"
+    type: http
+    condition: "order.total > 100"
+    config:
+      method: POST
+      url: "https://httpbin.org/post"
+      headers:
+        Content-Type: application/json
+      body:
+        message: "High value order: ${order.id}"
+        amount: "${order.total}"
+    timeout: 30
+    retry:
+      max_attempts: 3
+      interval: "5s"
+
+tags:
+  - orders
+  - notifications
+
+metadata:
+  priority: high
+  owner: order-team

@@ -1,0 +1,48 @@
+id: "example-scheduled-report"
+name: "Scheduled Report Workflow"
+description: "Generate and send reports every day at 9 AM"
+version: 1
+status: draft
+
+trigger:
+  type: cron
+  config:
+    expression: "0 0 9 * * *"
+    timezone: "Asia/Shanghai"
+    payload:
+      report_type: "daily_sales"
+
+actions:
+  - id: "log-start"
+    name: "Log report generation start"
+    type: log
+    config:
+      level: info
+      message: "Starting daily report generation at ${formatTime(now(), '2006-01-02 15:04:05')}"
+
+  - id: "delay-simulation"
+    name: "Simulate processing"
+    type: delay
+    config:
+      duration: "1s"
+
+  - id: "generate-summary"
+    name: "Generate report summary"
+    type: transform
+    config:
+      mappings:
+        report_date: "formatTime(now(), '2006-01-02')"
+        report_type: "report_type"
+        generated_at: "now()"
+    output_var: "report"
+
+  - id: "log-complete"
+    name: "Log report complete"
+    type: log
+    config:
+      level: info
+      message: "Report generated: ${report.report_type} for ${report.report_date}"
+
+tags:
+  - reports
+  - scheduled

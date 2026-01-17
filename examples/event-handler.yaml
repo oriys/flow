@@ -1,0 +1,40 @@
+id: "example-event-handler"
+name: "Event Handler Workflow"
+description: "Handle user events"
+version: 1
+status: active
+
+trigger:
+  type: event
+  config:
+    event_type: "user.*"
+    source: "auth-service"
+
+conditions:
+  - id: "check-event-data"
+    name: "Validate event data"
+    expression: "user != nil && user.id != ''"
+
+actions:
+  - id: "log-event"
+    name: "Log event received"
+    type: log
+    config:
+      level: info
+      message: "User event received: type=${type}, user=${user.id}"
+
+  - id: "transform-event"
+    name: "Process event data"
+    type: transform
+    config:
+      mappings:
+        event_id: "id"
+        event_type: "type"
+        user_id: "user.id"
+        user_email: "default(user.email, 'unknown')"
+        processed_at: "now()"
+    output_var: "processed"
+
+tags:
+  - events
+  - users
